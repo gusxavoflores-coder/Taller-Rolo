@@ -811,14 +811,42 @@ function setCliSvc(){const m=S.mot.find(m=>m.ID==document.getElementById('sMID')
 function agregarFotos(inp){
   if(!inp.files||!inp.files.length)return;
   Array.from(inp.files).forEach(file=>{
+    comprimirFoto(file).then(comprimida=>{
+      fotostrabajo.push(comprimida);
+      rendFotosGrid();
+    });
+  });
+  inp.value='';
+}
+
+function comprimirFoto(file){
+  return new Promise(resolve=>{
     const r=new FileReader();
     r.onload=e=>{
-      fotostrabajo.push({b64:e.target.result.split(',')[1],mime:file.type,nombre:file.name});
-      rendFotosGrid();
+      const img=new Image();
+      img.onload=()=>{
+        // Máximo 1200px de ancho/alto manteniendo proporción
+        const MAX=1200;
+        let w=img.width,h=img.height;
+        if(w>MAX||h>MAX){
+          if(w>h){h=Math.round(h*MAX/w);w=MAX;}
+          else{w=Math.round(w*MAX/h);h=MAX;}
+        }
+        const canvas=document.createElement('canvas');
+        canvas.width=w;canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        // Calidad 0.75 = buen balance calidad/tamaño (~80% menos peso)
+        const dataUrl=canvas.toDataURL('image/jpeg',0.75);
+        const b64=dataUrl.split(',')[1];
+        const originalKB=Math.round(file.size/1024);
+        const compKB=Math.round(b64.length*0.75/1024);
+        console.log(`Foto comprimida: ${originalKB}KB → ${compKB}KB`);
+        resolve({b64,mime:'image/jpeg',nombre:file.name,originalKB,compKB});
+      };
+      img.src=e.target.result;
     };
     r.readAsDataURL(file);
   });
-  inp.value=''; // reset para poder agregar más
 }
 
 function rendFotosGrid(){
@@ -828,7 +856,10 @@ function rendFotosGrid(){
     <div style="position:relative;border-radius:7px;overflow:hidden;border:1.5px solid var(--nar-mid)">
       <img src="data:${f.mime};base64,${f.b64}" style="width:100%;height:80px;object-fit:cover;display:block">
       <button onclick="rmFotoTrb(${i})" style="position:absolute;top:3px;right:3px;background:rgba(255,255,255,.9);border:none;border-radius:4px;padding:1px 6px;font-size:12px;cursor:pointer;color:var(--red);font-weight:700">✕</button>
-      <div style="font-size:12px;color:var(--muted);padding:2px 4px;background:var(--surface2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.nombre}</div>
+      <div style="font-size:11px;color:var(--muted);padding:2px 4px;background:var(--surface2);text-align:center">
+        ${f.compKB?f.compKB+'KB':''}
+        ${f.originalKB&&f.compKB&&f.originalKB>f.compKB?'<span style="color:var(--green);font-weight:700">(−'+Math.round((1-f.compKB/f.originalKB)*100)+'%)</span>':''}
+      </div>
     </div>`).join('');
 }
 
