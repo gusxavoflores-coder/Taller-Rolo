@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏍️ Taller Rolo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='14' cy='44' r='10' stroke='%23E07820' stroke-width='4' fill='none'/><circle cx='50' cy='44' r='10' stroke='%23E07820' stroke-width='4' fill='none'/><path d='M14 44 L24 28 L38 28 L50 44' stroke='%23E07820' stroke-width='4' stroke-linecap='round' fill='none'/><path d='M24 28 L30 20 L42 20 L38 28 Z' fill='%23E07820'/><path d='M42 20 L50 20 L50 28' stroke='%23E07820' stroke-width='3' stroke-linecap='round' fill='none'/></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Naranja principal */
+  --nar:#E07820;--nar-light:#FEF0E3;--nar-mid:#F5C490;--nar-dark:#8B4100;
+  /* Azul — Clientes */
+  --blue:#3A7FD4;--blue-light:#EEF3FB;--blue-mid:#B8D0F0;--blue-dark:#1A4F9A;
+  /* Violeta — Motos */  
+  --purple:#7A5FD4;--purple-light:#F2EEFC;--purple-mid:#C4B8EE;--purple-dark:#4A3090;
+  /* Verde — Services */
+  --green:#2DAA6A;--green-light:#EEFBF4;--green-mid:#9ADFC0;--green-dark:#1A6B40;
+  /* Turquesa — Catálogo */
+  --teal:#2AAAAA;--teal-light:#EEFBFB;--teal-mid:#9ADFE0;--teal-dark:#1A6B6B;
+  /* Amarillo — Trabajos */
+  --amber:#D4920A;--amber-light:#FBF5E6;--amber-mid:#F0D080;--amber-dark:#8B5A00;
+
+  --bg:#F4F6FB;--surface:#FFFFFF;--surface2:#F0F3FA;
+  --border:#D0D8EE;--text:#0A0A18;--muted:#3A3A5A;
+  --red:#C02020;--red-light:#FDEAEA;
+  --radius:12px;
+  --font-size-base:15px;
+}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;font-size:var(--font-size-base);font-weight:700;-webkit-font-smoothing:antialiased;min-height:100vh;text-transform:uppercase}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.header{background:linear-gradient(135deg,var(--nar) 0%,#C05A10 100%);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 12px rgba(224,120,32,.4)}
+.htitle{font-size:22px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.hsub{font-size:12px;color:rgba(255,255,255,.7);margin-top:1px}
+.sdot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.4;transition:all .3s}
+.sdot.on{opacity:1;background:#a8f0c6}
+.stext{font-size:12px;color:rgba(255,255,255,.85)}
+.nav{background:var(--surface);border-bottom:1.5px solid var(--border);display:flex;padding:0 14px;overflow-x:auto;position:sticky;top:0;z-index:50}
+.nb{background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);font-size:14px;font-weight:700;padding:11px 13px 8px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;transition:color .15s}
+.nb:hover{color:var(--nar)}.nb.active{color:var(--nar);border-bottom-color:var(--nar)}
+.nb[data-sec="clientes"].active{color:var(--blue);border-bottom-color:var(--blue)}
+.nb[data-sec="motos"].active{color:var(--purple);border-bottom-color:var(--purple)}
+.nb[data-sec="trabajos"].active{color:var(--amber);border-bottom-color:var(--amber)}
+.nb[data-sec="services"].active{color:var(--green);border-bottom-color:var(--green)}
+.nb[data-sec="catalogo"].active{color:var(--teal);border-bottom-color:var(--teal)}
+.bdg{background:var(--nar);color:#fff;border-radius:10px;font-size:12px;font-weight:700;padding:1px 5px}
+.content{flex:1;padding:18px;background:var(--bg)}
+.sec{display:none}.sec.active{display:block}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:16px}
+@media(max-width:600px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr}}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.sc.blue{background:var(--blue-light);border-color:var(--blue-mid)}
+.sc.purple{background:var(--purple-light);border-color:var(--purple-mid)}
+.sc.amber{background:var(--amber-light);border-color:var(--amber-mid)}
+.sc.green{background:var(--green-light);border-color:var(--green-mid)}
+.sn{font-size:32px;font-weight:900;color:var(--nar)}.sn.o{color:var(--nar)}
+.sl{font-size:12px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.3px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.ct{font-size:12px;font-weight:800;color:var(--nar-dark);text-transform:uppercase;letter-spacing:.4px}
+.btn{background:none;border:2px solid var(--border);color:var(--text);border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-weight:800;transition:all .15s}
+.btn:hover{border-color:var(--nar);color:var(--nar)}
+.bp{background:var(--nar);border-color:var(--nar);color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(224,120,32,.35)}.bp:hover{background:var(--nar-dark);border-color:var(--nar-dark);color:#fff;box-shadow:0 3px 14px rgba(224,120,32,.5)}
+.bs{padding:6px 11px;font-size:13px}
+.bd{border-color:#f5c4c4;color:var(--red)}.bd:hover{background:var(--red-light);border-color:var(--red)}
+.fg{margin-bottom:12px}
+.fl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+.fi,.fs,.ft{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:8px 12px;font-size:14px;font-family:inherit;transition:border-color .15s;text-transform:uppercase}
+.fi:focus,.fs:focus,.ft:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(58,127,212,.12)}
+.ft{min-height:70px;resize:vertical}.fs option{background:#fff}
+.sr{display:flex;gap:9px;margin-bottom:13px;align-items:center}
+.si{flex:1;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:8px 13px;font-size:14px;font-family:inherit;text-transform:uppercase}
+.si:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(58,127,212,.12)}
+.stop{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.stit{font-size:16px;font-weight:800;color:var(--text)}
+.fst{font-size:12px;font-weight:800;color:var(--nar-dark);text-transform:uppercase;letter-spacing:.4px;margin:14px 0 9px;padding-bottom:5px;border-bottom:1.5px solid var(--nar-light)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;padding:7px 9px;border-bottom:1.5px solid var(--border);text-align:left}
+td{padding:8px 9px;border-bottom:1px solid var(--bg);font-weight:700;color:#000}
+tr:hover td{background:var(--surface2)}tr:last-child td{border-bottom:none}
+.tw{overflow-x:auto}
+.chip{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700}
+.cc{background:var(--blue-light);color:var(--blue-dark);border:1px solid var(--blue-mid)}.co{background:var(--amber-light);color:var(--amber-dark);border:1px solid var(--amber-mid)}
+.cg{background:var(--green-light);color:var(--green-dark);border:1px solid var(--green-mid)}.cr{background:var(--red-light);color:#8B1010;border:1px solid #F5C4C4}.cy{background:#F0EDE8;color:#4A3F35;border:1px solid #D4C9B5}
+.ai{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:11px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.ai.urg{border-left:4px solid var(--nar);border-radius:0 10px 10px 0}
+.ai.ok{border-left:4px solid var(--green);border-radius:0 10px 10px 0}
+.al{font-size:12px;color:var(--muted);margin-bottom:2px}.at{font-size:14px;font-weight:700}
+.wa{background:var(--green-light);border:1.5px solid var(--green-mid);color:var(--green-dark);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:800;display:inline-flex;align-items:center;gap:3px;transition:all .15s;white-space:nowrap}
+.wa:hover{background:var(--green);color:#fff}
+.mc{background:var(--surface);border:1.5px solid var(--purple-mid);border-radius:var(--radius);cursor:pointer;transition:all .15s;overflow:hidden;box-shadow:0 2px 8px rgba(122,95,212,.1)}
+.mc:hover{border-color:var(--purple);box-shadow:0 4px 16px rgba(122,95,212,.2)}
+.mcf{width:100%;height:130px;object-fit:cover;display:block}
+.mcp{width:100%;height:100px;background:var(--nar-light);display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--nar-mid)}
+.mcb{padding:12px}
+.mp{font-size:18px;font-weight:900;letter-spacing:2px;color:var(--purple-dark);background:var(--purple-light);display:inline-block;padding:4px 12px;border-radius:8px;margin-bottom:7px;border:2px solid var(--purple-mid)}
+.mi{font-size:14px;font-weight:700;margin-bottom:3px}.ms{font-size:13px;color:var(--muted);margin-bottom:2px}
+.fa{border:2px dashed var(--nar-mid);border-radius:9px;padding:18px;text-align:center;cursor:pointer;transition:all .15s;background:var(--nar-light);position:relative;min-height:95px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.fa:hover{border-color:var(--nar)}.fa.hf{border-style:solid;border-color:var(--nar);padding:0;overflow:hidden;min-height:0}
+.fa input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.fp{width:100%;height:160px;object-fit:cover;border-radius:7px;display:block}
+.fr{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.93);border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;cursor:pointer;color:var(--red);font-weight:800;z-index:2}
+.mo{display:none;position:fixed;inset:0;background:rgba(30,58,82,.4);z-index:100;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto}
+.mo.open{display:flex}
+.md{background:var(--surface);border:2px solid var(--blue-mid);border-radius:14px;box-shadow:0 8px 32px rgba(58,127,212,.18);width:520px;max-width:100%;padding:22px;margin:auto}
+.mt{font-size:17px;font-weight:800;color:var(--nar-dark);margin-bottom:15px;display:flex;align-items:center;justify-content:space-between}
+.mx{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}
+.mx:hover{color:var(--text)}
+.mf{display:flex;gap:9px;justify-content:flex-end;margin-top:15px;border-top:1px solid var(--border);padding-top:13px}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--nar);color:#fff;border-radius:8px;padding:10px 18px;font-weight:800;font-size:14px;z-index:300;opacity:0;transform:translateY(7px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}.toast.err{background:var(--nar)}
+.rr{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+.es{text-align:center;color:var(--muted);padding:30px 14px;font-size:14px}
+.cb{background:var(--nar-light);border:1.5px solid var(--nar-mid);border-radius:var(--radius);padding:14px 17px;margin-bottom:14px;display:flex;gap:13px;align-items:flex-start}
+pre{font-size:12px;color:var(--muted);white-space:pre-wrap;line-height:1.5;max-height:260px;overflow-y:auto;background:var(--surface2);border-radius:7px;padding:12px;border:1px solid var(--border)}
+.hi{color:var(--amber-dark);font-weight:900}
+.mb14{margin-bottom:14px}
+.mb16{margin-bottom:16px}
+
+* { color: inherit; }
+/* Placeholders remain lowercase for readability */
+::placeholder { text-transform: none !important; font-weight: 400 !important; }
+/* Exclude search inputs from uppercase so typing feels natural */
+.si { text-transform: uppercase; }
+strong, b, th, .stit, .ct, .mp, .mi, .sn, .hi, .htitle, .mt, .at, .al, .fl, .fst, .nb.active { color: #000 !important; font-weight: 900 !important; }
+td, td *, .ms, .moto-sub, .chip { font-weight: 700 !important; }
+.muted, .al, .ms { color: #1A1208 !important; font-weight: 700 !important; }
+input, select, textarea { font-weight: 700 !important; color: #000 !important; }
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <div><div class="htitle" id="logoBtn" onclick="logoTap()" style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+  <!-- Rueda trasera -->
+  <circle cx="14" cy="44" r="10" stroke="white" stroke-width="3.5" fill="none"/>
+  <circle cx="14" cy="44" r="3" fill="white"/>
+  <!-- Rueda delantera -->
+  <circle cx="50" cy="44" r="10" stroke="white" stroke-width="3.5" fill="none"/>
+  <circle cx="50" cy="44" r="3" fill="white"/>
+  <!-- Chasis -->
+  <path d="M14 44 L24 28 L38 28 L50 44" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Cuerpo/tanque -->
+  <path d="M24 28 L30 20 L42 20 L38 28 Z" fill="white" opacity="0.9"/>
+  <!-- Manubrio -->
+  <path d="M42 20 L50 20 L50 28" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- Asiento -->
+  <path d="M24 28 Q31 24 38 28" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- Motor -->
+  <rect x="22" y="30" width="14" height="10" rx="2" fill="white" opacity="0.7"/>
+</svg><span>Taller Rolo</span></div><div class="hsub">Gestión de clientes y motos</div></div>
+  <div style="display:flex;align-items:center;gap:6px"><div class="sdot" id="sd"></div><div class="stext" id="st">Sin conectar</div></div>
+</div>
+<div class="nav">
+  <button class="nb active" data-sec="dashboard" onclick="showSec('dashboard',this)">📊 Inicio</button>
+  <button class="nb" data-sec="clientes" onclick="showSec('clientes',this)">👤 Clientes</button>
+  <button class="nb" data-sec="motos" onclick="showSec('motos',this)">🏍️ Motos</button>
+  <button class="nb" data-sec="trabajos" onclick="showSec('trabajos',this)">🔩 Trabajos</button>
+  <button class="nb" data-sec="services" onclick="showSec('services',this)">⏰ Services <span class="bdg" id="sb">0</span></button>
+  <button class="nb" data-sec="catalogo" onclick="showSec('catalogo',this)">📦 Catálogo</button>
+  <button class="nb" id="btnConfig" onclick="event.stopPropagation();abrirConfig()">⚙️ Config</button>
+  
+</div>
+<div class="content">
+
+<!-- INICIO -->
+<div class="sec active" id="sec-dashboard">
+  <div class="g4">
+    <div class="sc blue"><div class="sn" style="color:var(--blue)" id="sCli">-</div><div class="sl">Clientes</div></div>
+    <div class="sc purple"><div class="sn" style="color:var(--purple)" id="sMot">-</div><div class="sl">Motos</div></div>
+    <div class="sc amber"><div class="sn" style="color:var(--amber)" id="sTrb">-</div><div class="sl">Trabajos</div></div>
+    <div class="sc green"><div class="sn" style="color:var(--green)" id="sSvc">-</div><div class="sl">Services pendientes</div></div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div id="loadingMsg" style="font-size:13px;color:var(--muted);font-weight:600">⏳ Cargando datos...</div>
+    <button class="btn bp" onclick="cargarDatos()" style="font-size:13px">🔄 Recargar datos</button>
+  </div>
+  <div class="g2 mb16">
+    <div class="card"><div class="ch"><div class="ct">⏰ Services próximos</div></div><div id="dSv"><div class="es">Conectá el Sheet para ver datos</div></div></div>
+    <div class="card"><div class="ch"><div class="ct">🔩 Últimos trabajos</div></div><div id="dTr"><div class="es">Conectá el Sheet para ver datos</div></div></div>
+  </div>
+</div>
+
+<!-- CLIENTES -->
+<div class="sec" id="sec-clientes">
+  <div class="stop"><div class="stit">Clientes</div><button class="btn bp" onclick="abrirNuevo()">+ Nueva moto / Cliente</button></div>
+  <div class="sr"><input class="si" placeholder="Buscar nombre, teléfono..." id="qCli" oninput="filtCli()"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th>Motos</th><th>Acciones</th></tr></thead><tbody id="tCli"><tr><td colspan="5" class="es">Sin datos</td></tr></tbody></table></div></div>
+</div>
+
+<!-- MOTOS -->
+<div class="sec" id="sec-motos">
+  <div class="stop"><div class="stit">Motos</div><button class="btn bp" onclick="abrirNuevo()">+ Nueva moto / Cliente</button></div>
+  <div class="sr"><input class="si" placeholder="Buscar patente, marca, cliente..." id="qMot" oninput="filtMot()"></div>
+  <div id="gMot" class="g3"><div class="es" style="grid-column:1/-1">Sin datos</div></div>
+</div>
+
+<!-- TRABAJOS -->
+<div class="sec" id="sec-trabajos">
+  <div class="stop"><div class="stit">Trabajos</div><button class="btn bp" onclick="openM('mTrb')">+ Registrar trabajo</button></div>
+  <div class="sr">
+    <input class="si" placeholder="Buscar patente, cliente, descripción..." id="qTrb" oninput="filtTrb()">
+    <select class="fs" style="width:150px" id="fEst" onchange="filtTrb()"><option value="">Todos</option><option>Presupuestado</option><option>En proceso</option><option>Terminado</option><option>Entregado</option></select>
+    <button class="btn" id="btnCompartirHistorial" style="display:none;border-color:var(--nar);color:var(--nar-dark);font-weight:700;white-space:nowrap" onclick="compartirHistorialDesdePatente()">📄 Compartir historial</button>
+  </div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Fecha</th><th>Patente</th><th>Cliente</th><th>Descripción</th><th>Fotos</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody id="tTrb"><tr><td colspan="7" class="es">Sin datos</td></tr></tbody></table></div></div>
+</div>
+
+<!-- SERVICES -->
+<div class="sec" id="sec-services">
+  <div class="stop"><div class="stit">Recordatorios de service</div><button class="btn bp" onclick="openM('mSvc')">+ Nuevo recordatorio</button></div>
+  <div id="lSvc"><div class="es">Sin datos</div></div>
+</div>
+
+<!-- CATÁLOGO -->
+<div class="sec" id="sec-catalogo">
+  <div class="g2" style="margin-bottom:18px">
+
+    <!-- CATÁLOGO DE TRABAJOS -->
+    <div>
+      <div class="stop">
+        <div class="stit">Trabajos frecuentes</div>
+        <button class="btn bp" onclick="openM('mCatTrb')">+ Agregar</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Trabajo</th><th>Precio ref.</th><th></th></tr></thead>
+            <tbody id="tCatTrb"><tr><td colspan="3" class="es">Sin trabajos en catálogo</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATÁLOGO DE REPUESTOS -->
+    <div>
+      <div class="stop">
+        <div class="stit">Repuestos frecuentes</div>
+        <button class="btn bp" onclick="openM('mCatRep')">+ Agregar</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Repuesto</th><th>Precio ref.</th><th></th></tr></thead>
+            <tbody id="tCatRep"><tr><td colspan="3" class="es">Sin repuestos en catálogo</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /app -->
+
+
+<!-- MODAL CLIENTE -->
+<div class="mo" id="mNuevo">
+  <div class="md">
+    <div class="mt" id="mNuevoTitulo">🏍️ Nueva moto / Cliente <button class="mx" onclick="closeM('mNuevo')">✕</button></div>
+
+    <!-- PASO 1: DNI -->
+    <div class="fst">Paso 1 — Buscar cliente por DNI</div>
+    <div style="display:flex;gap:8px;margin-bottom:6px">
+      <input class="fi" id="nDNI" placeholder="Ingresá el DNI..." type="number" style="flex:1;font-size:16px;font-weight:700" oninput="buscarPorDNI(this.value)">
+      <button class="btn bp" onclick="buscarPorDNI(document.getElementById('nDNI').value)">Buscar</button>
+    </div>
+    <div id="dniAviso" style="display:none;margin-bottom:10px;padding:10px 14px;border-radius:8px;font-weight:700;font-size:14px"></div>
+
+    <!-- DATOS DEL CLIENTE -->
+    <div id="secCliente">
+      <div class="fst" id="tituloCliente">Datos del cliente (nuevo)</div>
+      <div class="fg"><label class="fl">Nombre completo *</label><input class="fi" id="cN" placeholder="Juan Pérez"></div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Teléfono *</label><input class="fi" id="cT" placeholder="3812345678" oninput="validarTel(this)" maxlength="15"></div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" id="cE" placeholder="juan@mail.com"></div>
+      </div>
+      <div class="fg"><label class="fl">Dirección</label><input class="fi" id="cD" placeholder="Calle 123, Salta"></div>
+      <div class="fg"><label class="fl">Notas cliente</label><textarea class="ft" id="cO" placeholder="Observaciones..."></textarea></div>
+    </div>
+
+    <!-- DATOS DE LA MOTO -->
+    <div class="fst">Datos de la moto</div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Patente *</label>
+        <input class="fi" id="mPat" placeholder="ABC123" oninput="this.value=this.value.toUpperCase();chequearPatente(this.value)" style="text-transform:uppercase;font-weight:700;letter-spacing:2px">
+        <div id="mPatAviso" style="display:none;margin-top:4px;padding:6px 10px;background:var(--red-light);border-radius:6px;font-size:13px;color:var(--red);font-weight:700"></div>
+      </div>
+      <div class="fg"><label class="fl">Tipo</label><select class="fs" id="mTip"><option>Nafta</option><option>Eléctrica</option><option>Diésel</option></select></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Marca</label><input class="fi" id="mMar" placeholder="Honda"></div>
+      <div class="fg"><label class="fl">Modelo</label><input class="fi" id="mMod" placeholder="Biz 125"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Año</label><input class="fi" id="mAni" type="number" placeholder="2021"></div>
+      <div class="fg"><label class="fl">Color</label><input class="fi" id="mCol" placeholder="Roja"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Cilindrada</label><input class="fi" id="mCil" placeholder="125 cc"></div>
+      <div class="fg"><label class="fl">Km actuales</label><input class="fi" id="mKm" type="number" placeholder="15000"></div>
+    </div>
+    <div class="fst">Motor y chasis</div>
+    <div class="g2">
+      <div class="fg"><label class="fl">N° de motor</label><input class="fi" id="mNMot" placeholder="JC61E3000001" style="font-family:monospace;font-size:13px"></div>
+      <div class="fg"><label class="fl">N° de chasis</label><input class="fi" id="mNCha" placeholder="9C2JC61030R" style="font-family:monospace;font-size:13px"></div>
+    </div>
+    <div class="fg"><label class="fl">Notas moto</label><textarea class="ft" id="mNot" placeholder="Observaciones sobre la moto..."></textarea></div>
+
+    <div class="mf">
+      <button class="btn" onclick="closeM('mNuevo')">Cancelar</button>
+      <button class="btn bp" onclick="guardarNuevo()">💾 Guardar todo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SOLO EDITAR CLIENTE -->
+<div class="mo" id="mCli">
+  <div class="md">
+    <div class="mt">Editar cliente <button class="mx" onclick="closeM('mCli')">✕</button></div>
+    <div class="fg"><label class="fl">DNI</label><input class="fi" id="cDNI" placeholder="12345678" type="number" readonly style="opacity:.6"></div>
+    <div class="fg"><label class="fl">Nombre completo *</label><input class="fi" id="cNe" placeholder="Juan Pérez"></div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Teléfono *</label><input class="fi" id="cTe" placeholder="3812345678" oninput="validarTel(this)" maxlength="15"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="cEe" placeholder="juan@mail.com"></div>
+    </div>
+    <div class="fg"><label class="fl">Dirección</label><input class="fi" id="cDe" placeholder="Calle 123"></div>
+    <div class="fg"><label class="fl">Notas</label><textarea class="ft" id="cOe" placeholder="Observaciones..."></textarea></div>
+    <div class="mf"><button class="btn" onclick="closeM('mCli')">Cancelar</button><button class="btn bp" onclick="guardarCli()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- MODAL SOLO EDITAR MOTO -->
+<div class="mo" id="mMot">
+  <div class="md">
+    <div class="mt">Editar moto <button class="mx" onclick="closeM('mMot')">✕</button></div>
+    <div class="fst">Dueño</div>
+    <div class="fg"><label class="fl">Cliente *</label><select class="fs" id="mCID"><option value="">Seleccioná cliente...</option></select></div>
+    <div class="fst">Identificación</div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Patente *</label><input class="fi" id="mPate" placeholder="ABC123" oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase;font-weight:700;letter-spacing:2px"></div>
+      <div class="fg"><label class="fl">Tipo</label><select class="fs" id="mTipe"><option>Nafta</option><option>Eléctrica</option><option>Diésel</option></select></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Marca</label><input class="fi" id="mMare" placeholder="Honda"></div>
+      <div class="fg"><label class="fl">Modelo</label><input class="fi" id="mMode" placeholder="Biz 125"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Año</label><input class="fi" id="mAnie" type="number" placeholder="2021"></div>
+      <div class="fg"><label class="fl">Color</label><input class="fi" id="mCole" placeholder="Roja"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Cilindrada</label><input class="fi" id="mCile" placeholder="125 cc"></div>
+      <div class="fg"><label class="fl">Km actuales</label><input class="fi" id="mKme" type="number" placeholder="15000"></div>
+    </div>
+    <div class="fst">Motor y chasis</div>
+    <div class="g2">
+      <div class="fg"><label class="fl">N° de motor</label><input class="fi" id="mNMote" placeholder="JC61E3000001" style="font-family:monospace;font-size:13px"></div>
+      <div class="fg"><label class="fl">N° de chasis</label><input class="fi" id="mNChae" placeholder="9C2JC61030R" style="font-family:monospace;font-size:13px"></div>
+    </div>
+    <div class="fg"><textarea class="ft" id="mNote" placeholder="Observaciones sobre la moto..."></textarea></div>
+    <div class="mf"><button class="btn" onclick="closeM('mMot')">Cancelar</button><button class="btn bp" onclick="guardarMot()">Guardar moto</button></div>
+  </div>
+</div>
+
+<!-- MODAL TRABAJO -->
+<div class="mo" id="mTrb">
+  <div class="md">
+    <div class="mt">Registrar trabajo <button class="mx" onclick="closeM('mTrb')">✕</button></div>
+    <div class="fg">
+      <label class="fl">Moto *</label>
+      <div style="position:relative">
+        <input class="fi" id="tMotoBuscar" placeholder="Buscá por nombre del cliente o patente..." oninput="filtrarMotosTrabajos(this.value)" autocomplete="off" onblur="setTimeout(()=>document.getElementById('tMotoOpciones').style.display='none',200)" style="font-weight:700">
+        <div id="tMotoOpciones" style="display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:2px solid var(--nar-mid);border-radius:0 0 8px 8px;z-index:50;max-height:220px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.15)"></div>
+      </div>
+      <div id="tMotoSeleccionada" style="display:none;margin-top:6px;padding:8px 12px;background:var(--nar-light);border-radius:7px;border:1.5px solid var(--nar-mid);font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center">
+        <span id="tMotoSeleccionadaTexto"></span>
+        <button onclick="limpiarMotoTrabajo()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;font-weight:700">✕</button>
+      </div>
+      <input type="hidden" id="tMID">
+    </div>
+    <div class="fg"><label class="fl">Cliente</label><input class="fi" id="tCN" readonly style="opacity:.6"></div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Fecha *</label><input class="fi" id="tFe" type="date"></div>
+      <div class="fg"><label class="fl">Estado</label><select class="fs" id="tEs"><option>Presupuestado</option><option selected>En proceso</option><option>Terminado</option><option>Entregado</option></select></div>
+    </div>
+    <div class="fg">
+      <label class="fl">Trabajo del catálogo (opcional)</label>
+      <div style="position:relative">
+        <input class="fi" id="tCatBuscar" placeholder="Escribí para buscar en el catálogo..." oninput="filtrarCatTrb(this.value)" autocomplete="off" onblur="setTimeout(()=>document.getElementById('tCatOpciones').style.display='none',200)">
+        <div id="tCatOpciones" style="display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:2px solid var(--nar-mid);border-radius:0 0 8px 8px;z-index:50;max-height:180px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.15)"></div>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Descripción del trabajo *</label><textarea class="ft" id="tDe" placeholder="Se completa al elegir del catálogo, o escribí directo..."></textarea></div>
+    <div class="fg">
+      <label class="fl">Repuestos usados</label>
+      <div id="rCon">
+        <div class="rr">
+          <div style="position:relative;flex:2">
+            <input class="fi cat-rep-input" placeholder="Buscá del catálogo o escribí..." oninput="filtrarCatRep(this)" autocomplete="off" onblur="setTimeout(()=>{const d=this.parentElement.querySelector('.cat-dropdown');if(d)d.style.display='none'},200)">
+            <div class="cat-dropdown" style="display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:2px solid var(--nar-mid);border-radius:0 0 8px 8px;z-index:50;max-height:150px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.15)"></div>
+          </div>
+          <input class="fi" placeholder="Cant." type="number" style="width:58px;flex:none" oninput="calcT()">
+          <input class="fi" placeholder="$ Unit." type="number" style="width:85px;flex:none" oninput="calcT()">
+          <button class="btn bs" onclick="addRep()">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Mano de obra $</label><input class="fi" id="tMO" type="number" placeholder="0" oninput="calcT()"></div>
+      <div class="fg"><label class="fl">Total</label><input class="fi" id="tTo" readonly style="font-weight:700;color:var(--nar);font-size:15px"></div>
+    </div>
+    <div class="fg">
+      <label class="fl">Fotos del trabajo</label>
+      <div id="fotosGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px"></div>
+      <label style="display:flex;align-items:center;gap:8px;background:var(--nar-light);border:2px dashed var(--nar-mid);border-radius:8px;padding:10px 14px;cursor:pointer;color:var(--nar-dark);font-size:14px;font-weight:700;transition:border-color .15s" onmouseover="this.style.borderColor='var(--nar)'" onmouseout="this.style.borderColor='var(--nar-mid)'">
+        <span style="font-size:22px">📷</span> Agregar foto(s) del trabajo
+        <input type="file" accept="image/*" multiple id="tFotos" onchange="agregarFotos(this)" style="display:none">
+      </label>
+      <div style="font-size:12px;color:var(--muted);margin-top:5px">Podés sacar fotos del daño, del trabajo en proceso y del resultado final</div>
+    </div>
+    <div class="fg"><label class="fl">Notas</label><textarea class="ft" id="tNo" placeholder="Observaciones adicionales..."></textarea></div>
+    <div class="mf"><button class="btn" onclick="cerrarConAviso('mTrb')">Cancelar</button><button class="btn bp" onclick="guardarTrb()">Guardar trabajo</button></div>
+  </div>
+</div>
+
+<!-- MODAL SERVICE -->
+<div class="mo" id="mSvc">
+  <div class="md">
+    <div class="mt">Recordatorio de service <button class="mx" onclick="closeM('mSvc')">✕</button></div>
+    <div class="fg"><label class="fl">Moto *</label><select class="fs" id="sMID" onchange="setCliSvc()"><option value="">Seleccioná moto...</option></select></div>
+    <div class="fg"><label class="fl">Cliente</label><input class="fi" id="sCN" readonly style="opacity:.6"></div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Fecha del próximo service</label><input class="fi" id="sFe" type="date"></div>
+      <div class="fg"><label class="fl">Km para el service</label><input class="fi" id="sKm" type="number" placeholder="20000"></div>
+    </div>
+    <div class="fg"><label class="fl">Tipo de service</label>
+      <select class="fs" id="sTi"><option>Cambio de aceite</option><option>Service completo</option><option>Revisión de frenos</option><option>Sincronización</option><option>Otro</option></select>
+    </div>
+    <div class="fg"><label class="fl">Notas</label><textarea class="ft" id="sNo" placeholder="Detalles del service..."></textarea></div>
+    <div class="mf"><button class="btn" onclick="cerrarConAviso('mSvc')">Cancelar</button><button class="btn bp" onclick="guardarSvc()">Guardar recordatorio</button></div>
+  </div>
+</div>
+
+<!-- MODAL CATÁLOGO TRABAJO -->
+<div class="mo" id="mCatTrb">
+  <div class="md">
+    <div class="mt">Trabajo frecuente <button class="mx" onclick="closeM('mCatTrb')">✕</button></div>
+    <div class="fg"><label class="fl">Nombre del trabajo *</label><input class="fi" id="ctNombre" placeholder="Ej: Cambio de aceite, Frenos delanteros..."></div>
+    <div class="fg"><label class="fl">Precio de referencia $</label><input class="fi" id="ctPrecio" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">Notas</label><textarea class="ft" id="ctNotas" placeholder="Detalles del trabajo..."></textarea></div>
+    <div class="mf"><button class="btn" onclick="closeM('mCatTrb')">Cancelar</button><button class="btn bp" onclick="guardarCatTrb()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- MODAL CATÁLOGO REPUESTO -->
+<div class="mo" id="mCatRep">
+  <div class="md">
+    <div class="mt">Repuesto frecuente <button class="mx" onclick="closeM('mCatRep')">✕</button></div>
+    <div class="fg"><label class="fl">Nombre del repuesto *</label><input class="fi" id="crNombre" placeholder="Ej: Aceite 10W40, Filtro Honda Biz..."></div>
+    <div class="fg"><label class="fl">Precio de referencia $</label><input class="fi" id="crPrecio" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">Notas</label><textarea class="ft" id="crNotas" placeholder="Marca, medida, observaciones..."></textarea></div>
+    <div class="mf"><button class="btn" onclick="closeM('mCatRep')">Cancelar</button><button class="btn bp" onclick="guardarCatRep()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- MODAL CONFIG SECRETO (5 toques al logo + PIN) -->
+<div class="mo" id="mConfig">
+  <div class="md" style="max-width:380px">
+    <div class="mt">⚙️ Configuración <button class="mx" onclick="closeM('mConfig')">✕</button></div>
+    <div id="pinPanel">
+      <div class="fg"><label class="fl">PIN de administrador</label><input class="fi" id="pinInput" type="password" placeholder="••••" maxlength="10" style="letter-spacing:4px;font-size:20px;text-align:center"></div>
+      <div class="mf"><button class="btn" onclick="closeM('mConfig')">Cancelar</button><button class="btn bp" onclick="verificarPin()">Entrar</button></div>
+    </div>
+    <div id="configPanel" style="display:none">
+      <div style="background:var(--nar-light);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--nar-dark);font-weight:700">
+        Cada vez que hacés una nueva implementación en Apps Script copiá la URL nueva acá.
+      </div>
+      <div class="fg"><label class="fl">URL del Apps Script</label><input class="fi" id="configUrl" placeholder="https://script.google.com/macros/s/..."></div>
+      <div id="configStatus" style="display:none;margin-bottom:10px;padding:8px 12px;background:var(--green-light);border-radius:7px;font-size:13px;color:var(--green);font-weight:700"></div>
+      <div class="mf">
+        <button class="btn" onclick="closeM('mConfig')">Cerrar</button>
+        <button class="btn bp" onclick="guardarUrlConfig()">Guardar y conectar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let S={cli:[],mot:[],trb:[],rep:[],svc:[],catTrb:[],catRep:[],url:'https://script.google.com/macros/s/AKfycbyMAm03WjG-Bd8-THgHjmvqmTDgtS50wF6Jmx4HxT3O8vU0Jmyv9jWfzbs39VqWEMy0/exec'};
+let fotostrabajo=[]; // array de {b64, mime, nombre}
+
+
+document.getElementById('tFe').value=new Date().toISOString().split('T')[0];
+document.getElementById('sFe').value=new Date().toISOString().split('T')[0];
+cargarDatos();
+
+function showSec(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+function openM(id){
+  if(['mMot','mTrb','mSvc'].includes(id))popSel();
+  if(id==='mTrb'){
+    fotostrabajo=[];rendFotosGrid();
+    document.getElementById('tMID').value='';
+    document.getElementById('tCN').value='';
+    document.getElementById('tMotoBuscar').value='';
+    document.getElementById('tMotoOpciones').style.display='none';
+    document.getElementById('tMotoSeleccionada').style.display='none';
+    document.getElementById('tDe').value='';
+    document.getElementById('tMO').value='';
+    document.getElementById('tTo').value='';
+    document.getElementById('tNo').value='';
+  }
+  if(id==='mCli'){editCliId=null;['cN','cT','cE','cD','cO'].forEach(i=>document.getElementById(i).value='');document.querySelector('#mCli .mt').childNodes[0].textContent='Nuevo cliente ';}
+  if(id==='mMot'){editMotId=null;['mPat','mMar','mMod','mAni','mCol','mCil','mNMot','mNCha','mKm','mNot'].forEach(i=>document.getElementById(i).value='');document.getElementById('mCID').value='';document.getElementById('mTip').value='Nafta';document.querySelector('#mMot .mt').childNodes[0].textContent='Nueva moto ';}
+  document.getElementById(id).classList.add('open');
+}
+function closeM(id){var m=document.getElementById(id);m.classList.remove('open');m.style.display='';}
+document.querySelectorAll('.mo').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
+
+async function api(params){
+  if(!S.url)return null;
+  const u=new URL(S.url);
+  Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+  try{const r=await fetch(u.toString());return await r.json();}catch{toast('Error de conexión',1);return null;}
+}
+
+async function cargarDatos(){
+  const msg=document.getElementById('loadingMsg');
+  if(msg)msg.textContent='⏳ Conectando con Google Sheets...';
+  toast('Cargando datos...');
+  const d=await api({action:'getAll'});
+  if(!d||d.error){
+    document.getElementById('sd').style.opacity='1';document.getElementById('sd').style.background='var(--nar)';
+    document.getElementById('st').textContent='Error de conexión';
+    if(msg)msg.textContent='❌ No se pudo conectar — tocá 🔄 Recargar datos para intentar de nuevo';
+    return toast('No se pudo conectar al Sheet',1);
+  }
+  S.cli=d.Clientes||[];S.mot=d.Motos||[];S.trb=d.Trabajos||[];S.rep=d.Repuestos||[];S.svc=d.Services||[];
+  S.catTrb=d.CatTrabajos||[];S.catRep=d.CatRepuestos||[];
+  document.getElementById('sd').classList.add('on');document.getElementById('st').textContent='Conectado ✓';
+  if(msg)msg.textContent='✅ Datos cargados — '+new Date().toLocaleTimeString('es-AR');
+  renderAll();toast('Datos cargados!');
+}
+
+function guardarCfg(){
+  const u=document.getElementById('wUrl').value.trim();
+  if(!u)return toast('Ingresá la URL del script',1);
+  S.url=u;localStorage.setItem('rolo_url',u);cargarDatos();
+}
+function copiarScript(){navigator.clipboard.writeText(document.getElementById('scr').textContent).then(()=>toast('Script copiado!'));}
+
+function renderAll(){updStats();updDash();rendCli();rendMot();rendTrb();rendSvc();rendCat();}
+
+function updStats(){
+  document.getElementById('sCli').textContent=S.cli.length;
+  document.getElementById('sMot').textContent=S.mot.length;
+  document.getElementById('sTrb').textContent=S.trb.length;
+  const p=S.svc.filter(s=>s.Avisado!=='SI').length;
+  document.getElementById('sSvc').textContent=p;
+  document.getElementById('sb').textContent=p;
+}
+
+function updDash(){
+  const hoy=new Date();
+  const prox=S.svc.filter(s=>s.Avisado!=='SI').sort((a,b)=>new Date(a.FechaService)-new Date(b.FechaService)).slice(0,6);
+  document.getElementById('dSv').innerHTML=!prox.length?'<div class="es">Sin services pendientes 👍</div>':prox.map(s=>{
+    const d=Math.ceil((new Date(s.FechaService)-hoy)/86400000);
+    const cl=d<0?'cr':d<=7?'co':'cc';
+    const lb=d<0?'Vencido '+Math.abs(d)+'d':d===0?'Hoy!':'En '+d+'d';
+    return `<div class="ai ${d<=7?'urg':'ok'}"><div><div class="al">${s.Patente} · ${s.ClienteNombre}</div><div class="at">${s.Tipo||'Service'}</div></div><div style="display:flex;gap:5px;align-items:center"><span class="chip ${cl}">${lb}</span><button class="wa" onclick="envWA('${s.ClienteNombre}','${s.Patente}','${s.FechaService}')">📱 WA</button></div></div>`;
+  }).join('');
+
+  const ults=[...S.trb].sort((a,b)=>new Date(b.Fecha)-new Date(a.Fecha)).slice(0,6);
+  document.getElementById('dTr').innerHTML=!ults.length?'<div class="es">Sin trabajos registrados</div>':ults.map(t=>{
+    const ec={'Entregado':'cg','Terminado':'cc','En proceso':'co','Presupuestado':'cy'}[t.Estado]||'cy';
+    return `<div class="ai"><div><div class="al">${t.Patente} · ${t.ClienteNombre}</div><div class="at">${(t.Descripcion||'').substring(0,45)}${(t.Descripcion||'').length>45?'...':''}</div></div><span class="chip ${ec}">${t.Estado}</span></div>`;
+  }).join('');
+}
+
+function rendCli(){
+  const tb=document.getElementById('tCli');
+  if(!S.cli.length){tb.innerHTML='<tr><td colspan="5" class="es">Sin clientes registrados</td></tr>';return;}
+  tb.innerHTML=S.cli.map(c=>{
+    const ms=S.mot.filter(m=>m.ClienteID==c.ID);
+    return `<tr>
+      <td><strong>${c.Nombre}</strong></td>
+      <td>${c.Telefono||'-'}</td>
+      <td style="color:var(--muted)">${c.Email||'-'}</td>
+      <td>${ms.map(m=>`<span class="chip cc">${m.Patente}</span>`).join(' ')||'-'}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="wa" onclick="abrWA('${c.Telefono}')">📱</button>
+        <button class="btn bs" onclick="verMotCli('${c.ID}')">🏍️ Motos</button>
+        <button class="btn bs" onclick="editCli('${c.ID}')">✏️</button>
+        <button class="btn bs bd" onclick="borrar('Clientes','${c.ID}','cli')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function filtCli(){const q=document.getElementById('qCli').value.toLowerCase();const o=S.cli;S.cli=o.filter(c=>(c.Nombre||'').toLowerCase().includes(q)||(c.Telefono||'').includes(q));rendCli();S.cli=o;}
+
+function rendMot(){
+  const g=document.getElementById('gMot');
+  if(!S.mot.length){g.innerHTML='<div class="es" style="grid-column:1/-1">Sin motos registradas</div>';return;}
+  g.innerHTML=S.mot.map(m=>{
+    const c=S.cli.find(cl=>cl.ID==m.ClienteID);
+    const ts=S.trb.filter(t=>t.MotoID==m.ID);
+    const ns=S.svc.filter(s=>s.MotoID==m.ID&&s.Avisado!=='SI').sort((a,b)=>new Date(a.FechaService)-new Date(b.FechaService))[0];
+    const fh=m.FotoURL?`<img src="${m.FotoURL}" class="mcf" onerror="this.outerHTML='<div class=mcp>🏍️</div>'">` :`<div class="mcp">🏍️</div>`;
+    const ex=[m.Cilindrada,m.Tipo].filter(Boolean).join(' · ');
+    return `<div class="mc">
+      <div onclick="fichaMoto('${m.ID}')">${fh}</div>
+      <div class="mcb">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:6px">
+          <div onclick="fichaMoto('${m.ID}')" style="cursor:pointer">
+            <div class="mp">${m.Patente}</div>
+            <div class="mi">${[m.Marca,m.Modelo,m.Anio].filter(Boolean).join(' ')||'Sin datos'}</div>
+            ${ex?`<div class="ms">${ex}</div>`:''}
+            <div class="ms">👤 ${c?c.Nombre:'Sin dueño'}</div>
+            <div class="ms">🔩 ${ts.length} trabajo(s)</div>
+            ${m.Kilometraje?`<div class="ms">📍 ${Number(m.Kilometraje).toLocaleString()} km</div>`:''}
+            ${ns?`<div style="margin-top:6px"><span class="chip co">⏰ ${ns.FechaService}</span></div>`:''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+            <button class="btn bs" onclick="editMot('${m.ID}')" title="Editar">✏️</button>
+            <button class="btn bs bd" onclick="borrar('Motos','${m.ID}','mot')" title="Eliminar">🗑️</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn bs" style="font-size:12px" onclick="fichaMoto('${m.ID}')">📋 Ficha</button>
+          <button class="btn bs" style="font-size:12px" onclick="actualizarKm('${m.ID}')">📍 Km</button>
+          <button class="btn bs" style="font-size:12px" onclick="verHistMot('${m.ID}')">🔩 Historial</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filtMot(){const q=document.getElementById('qMot').value.toLowerCase();const o=S.mot;S.mot=o.filter(m=>{const c=S.cli.find(cl=>cl.ID==m.ClienteID);return(m.Patente||'').toLowerCase().includes(q)||(m.Marca||'').toLowerCase().includes(q)||(m.Modelo||'').toLowerCase().includes(q)||(c&&(c.Nombre||'').toLowerCase().includes(q));});rendMot();S.mot=o;}
+
+function rendTrb(){
+  const tb=document.getElementById('tTrb');
+  if(!S.trb.length){tb.innerHTML='<tr><td colspan="8" class="es">Sin trabajos registrados</td></tr>';return;}
+  tb.innerHTML=[...S.trb].sort((a,b)=>new Date(b.Fecha)-new Date(a.Fecha)).map(t=>{
+    const ec={'Entregado':'cg','Terminado':'cc','En proceso':'co','Presupuestado':'cy'}[t.Estado]||'cy';
+    const fotos=(t.Fotos||'').split('|').filter(Boolean);
+    const fotoBtn=fotos.length?`<button onclick="verFotos(${JSON.stringify(fotos).replace(/"/g,'&quot;')})" style="background:var(--nar-light);border:1px solid var(--nar-mid);border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer;color:var(--nar-dark);font-weight:800">📷 ${fotos.length}</button>`:'';
+    return `<tr>
+      <td style="color:var(--muted);white-space:nowrap">${t.Fecha||'-'}</td>
+      <td><span class="chip cc">${t.Patente}</span></td>
+      <td>${t.ClienteNombre||'-'}</td>
+      <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${t.Descripcion||''}">${t.Descripcion||'-'}</td>
+      <td>${fotoBtn}</td>
+      <td class="hi" style="white-space:nowrap">$${Number(t.Total||0).toLocaleString()}</td>
+      <td><span class="chip ${ec}">${t.Estado}</span></td>
+      <td>
+        <div style="display:flex;gap:4px;align-items:center">
+          <select class="fs" style="font-size:12px;padding:4px 6px;width:120px" onchange="cambEst('${t.ID}',this.value)">
+            <option value="">Estado...</option>
+            ${['Presupuestado','En proceso','Terminado','Entregado'].map(e=>`<option>${e}</option>`).join('')}
+          </select>
+          <button class="btn bs" title="Generar presupuesto" onclick="generarPresupuesto('${t.ID}')">📄</button>
+          <button class="btn bs bd" title="Eliminar" onclick="borrar('Trabajos','${t.ID}','trb')">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function verFotos(urls){
+  let modal=document.getElementById('modalFotos');
+  if(!modal){
+    modal=document.createElement('div');modal.id='modalFotos';
+    modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px';
+    modal.onclick=e=>{if(e.target===modal)modal.remove();};
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML=`<div style="background:#fff;border-radius:12px;padding:20px;max-width:700px;width:100%;max-height:85vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="font-weight:800;color:var(--nar-dark);font-size:15px">📷 Fotos del trabajo (${urls.length})</div>
+      <button onclick="document.getElementById('modalFotos').remove()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted)">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
+      ${urls.map((u,i)=>`<div style="border-radius:8px;overflow:hidden;border:1px solid var(--border)">
+        <img src="${u}" style="width:100%;height:160px;object-fit:cover;display:block" onerror="this.parentElement.innerHTML='<div style=height:100px;display:flex;align-items:center;justify-content:center;color:var(--muted)>No disponible</div>'">
+        <div style="padding:4px 8px;font-size:12px;color:var(--muted);text-align:center">Foto ${i+1}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function filtTrb(){
+  const q=document.getElementById('qTrb').value.toLowerCase();
+  const est=document.getElementById('fEst').value;
+  const o=S.trb;
+  S.trb=o.filter(t=>(!q||(t.Patente||'').toLowerCase().includes(q)||(t.ClienteNombre||'').toLowerCase().includes(q)||(t.Descripcion||'').toLowerCase().includes(q))&&(!est||t.Estado===est));
+  rendTrb();
+  S.trb=o;
+
+  // Mostrar botón compartir si hay una patente específica buscada
+  const btnComp=document.getElementById('btnCompartirHistorial');
+  const motoEncontrada=q.length>=3 ? S.mot.find(m=>m.Patente.toLowerCase()===q||m.Patente.toLowerCase().includes(q)) : null;
+  if(motoEncontrada){
+    btnComp.style.display='inline-flex';
+    btnComp.dataset.mid=motoEncontrada.ID;
+  } else {
+    btnComp.style.display='none';
+  }
+}
+
+function rendSvc(){
+  const l=document.getElementById('lSvc');
+  if(!S.svc.length){l.innerHTML='<div class="es">Sin recordatorios de service</div>';return;}
+  const hoy=new Date();
+  l.innerHTML=[...S.svc].sort((a,b)=>new Date(a.FechaService)-new Date(b.FechaService)).map(s=>{
+    const d=Math.ceil((new Date(s.FechaService)-hoy)/86400000);
+    const cl=s.Avisado==='SI'?'cg':d<0?'cr':d<=7?'co':'cc';
+    const lb=s.Avisado==='SI'?'Avisado ✓':d<0?'Vencido hace '+Math.abs(d)+'d':d===0?'¡Hoy!':'En '+d+' días';
+    return `<div class="ai ${d<0&&s.Avisado!=='SI'?'urg':'ok'}">
+      <div>
+        <div class="al">${s.Tipo||'Service'} · <strong>${s.Patente}</strong></div>
+        <div class="at">${s.ClienteNombre} · ${s.FechaService}${s.KmService?' · '+Number(s.KmService).toLocaleString()+' km':''}</div>
+        ${s.Notas?`<div style="font-size:13px;color:var(--muted);margin-top:3px">${s.Notas}</div>`:''}
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+        <span class="chip ${cl}">${lb}</span>
+        ${s.Avisado!=='SI'?`<button class="wa" onclick="avisSvc('${s.ID}','${s.ClienteNombre}','${s.Patente}','${s.FechaService}')">📱 Avisar</button>`:''}
+        <button class="btn bs bd" onclick="borrar('Services','${s.ID}','svc')" title="Eliminar">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function popSel(){
+  const mc=document.getElementById('mCID');
+  if(mc)mc.innerHTML='<option value="">Seleccioná cliente...</option>'+S.cli.map(c=>`<option value="${c.ID}">${c.Nombre}</option>`).join('');
+  ['tMID','sMID'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML='<option value="">Seleccioná moto...</option>'+S.mot.map(m=>{const c=S.cli.find(cl=>cl.ID==m.ClienteID);return `<option value="${m.ID}">${m.Patente} – ${[m.Marca,m.Modelo].filter(Boolean).join(' ')} (${c?c.Nombre:'sin dueño'})</option>`;}).join('');
+  });
+}
+
+function setCliMoto(){
+  const mid=document.getElementById('tMID').value;
+  const m=S.mot.find(m=>m.ID==mid);
+  const c=m?S.cli.find(cl=>cl.ID==m.ClienteID):null;
+  document.getElementById('tCN').value=c?c.Nombre:'';
+}
+
+function filtrarMotosTrabajos(q){
+  const opts=document.getElementById('tMotoOpciones');
+  if(!q||q.length<1){opts.style.display='none';return;}
+  const res=S.mot.filter(m=>{
+    const c=S.cli.find(cl=>cl.ID==m.ClienteID);
+    return (m.Patente||'').toLowerCase().includes(q.toLowerCase())||
+           (c&&(c.Nombre||'').toLowerCase().includes(q.toLowerCase()));
+  }).slice(0,10);
+  if(!res.length){
+    opts.style.display='block';
+    opts.innerHTML='<div style="padding:12px 14px;color:var(--muted);font-size:14px">Sin resultados</div>';
+    return;
+  }
+  opts.style.display='block';
+  opts.innerHTML=res.map(m=>{
+    const c=S.cli.find(cl=>cl.ID==m.ClienteID);
+    return `<div onmousedown="seleccionarMotoTrabajo('${m.ID}')" style="padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--border)" onmouseover="this.style.background='var(--nar-light)'" onmouseout="this.style.background='#fff'">
+      <div style="font-weight:700;font-size:15px;color:var(--nar-dark)">${m.Patente}</div>
+      <div style="font-size:13px">${[m.Marca,m.Modelo,m.Anio].filter(Boolean).join(' ')}</div>
+      <div style="font-size:13px;color:var(--muted)">👤 ${c?c.Nombre:'Sin dueño'}</div>
+    </div>`;
+  }).join('');
+}
+
+function seleccionarMotoTrabajo(mid){
+  const m=S.mot.find(m=>m.ID==mid);if(!m)return;
+  const c=S.cli.find(cl=>cl.ID==m.ClienteID);
+  document.getElementById('tMID').value=mid;
+  document.getElementById('tMotoBuscar').value='';
+  document.getElementById('tMotoOpciones').style.display='none';
+  const sel=document.getElementById('tMotoSeleccionada');
+  sel.style.display='flex';
+  document.getElementById('tMotoSeleccionadaTexto').textContent=m.Patente+' — '+[m.Marca,m.Modelo].filter(Boolean).join(' ')+(c?' ('+c.Nombre+')':'');
+  document.getElementById('tCN').value=c?c.Nombre:'';
+}
+
+function limpiarMotoTrabajo(){
+  document.getElementById('tMID').value='';
+  document.getElementById('tCN').value='';
+  document.getElementById('tMotoSeleccionada').style.display='none';
+  document.getElementById('tMotoBuscar').value='';
+  document.getElementById('tMotoBuscar').focus();
+}
+function compartirHistorialDesdePatente(){
+  const btn=document.getElementById('btnCompartirHistorial');
+  const mid=btn.dataset.mid;
+  if(!mid)return toast('Buscá una patente específica primero',1);
+  compartirHistorial(mid);
+}
+
+function setCliSvc(){const m=S.mot.find(m=>m.ID==document.getElementById('sMID').value);const c=m?S.cli.find(cl=>cl.ID==m.ClienteID):null;document.getElementById('sCN').value=c?c.Nombre:'';}
+
+// ---- FOTOS MÚLTIPLES POR TRABAJO ----
+function agregarFotos(inp){
+  if(!inp.files||!inp.files.length)return;
+  Array.from(inp.files).forEach(file=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      fotostrabajo.push({b64:e.target.result.split(',')[1],mime:file.type,nombre:file.name});
+      rendFotosGrid();
+    };
+    r.readAsDataURL(file);
+  });
+  inp.value=''; // reset para poder agregar más
+}
+
+function rendFotosGrid(){
+  const g=document.getElementById('fotosGrid');
+  if(!g)return;
+  g.innerHTML=fotostrabajo.map((f,i)=>`
+    <div style="position:relative;border-radius:7px;overflow:hidden;border:1.5px solid var(--nar-mid)">
+      <img src="data:${f.mime};base64,${f.b64}" style="width:100%;height:80px;object-fit:cover;display:block">
+      <button onclick="rmFotoTrb(${i})" style="position:absolute;top:3px;right:3px;background:rgba(255,255,255,.9);border:none;border-radius:4px;padding:1px 6px;font-size:12px;cursor:pointer;color:var(--red);font-weight:700">✕</button>
+      <div style="font-size:12px;color:var(--muted);padding:2px 4px;background:var(--surface2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.nombre}</div>
+    </div>`).join('');
+}
+
+function rmFotoTrb(i){
+  fotostrabajo.splice(i,1);
+  rendFotosGrid();
+}
+
+function resetFotosTrb(){
+  fotostrabajo=[];
+  rendFotosGrid();
+}
+
+
+
+function addRep(){
+  const c=document.getElementById('rCon');const d=document.createElement('div');d.className='rr';
+  d.innerHTML=`<div style="position:relative;flex:2">
+    <input class="fi cat-rep-input" placeholder="Buscá del catálogo o escribí..." oninput="filtrarCatRep(this)" autocomplete="off" onblur="setTimeout(()=>{const dd=this.parentElement.querySelector('.cat-dropdown');if(dd)dd.style.display='none'},200)">
+    <div class="cat-dropdown" style="display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:2px solid var(--nar-mid);border-radius:0 0 8px 8px;z-index:50;max-height:150px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.15)"></div>
+  </div>
+  <input class="fi" placeholder="Cant." type="number" style="width:58px;flex:none" oninput="calcT()">
+  <input class="fi" placeholder="$ Unit." type="number" style="width:85px;flex:none" oninput="calcT()">
+  <button class="btn bs bd" onclick="this.parentElement.remove();calcT()">−</button>`;
+  c.appendChild(d);
+}
+
+// ---- CATÁLOGO ----
+function rendCat(){
+  // Trabajos catálogo
+  const tb=document.getElementById('tCatTrb');
+  if(!S.catTrb.length){tb.innerHTML='<tr><td colspan="3" class="es">Sin trabajos cargados</td></tr>';}
+  else tb.innerHTML=S.catTrb.map(t=>`<tr>
+    <td><strong>${t.Nombre}</strong>${t.Notas?`<div style="font-size:12px;color:var(--muted)">${t.Notas}</div>`:''}</td>
+    <td style="white-space:nowrap">${t.Precio?'$'+Number(t.Precio).toLocaleString():'-'}</td>
+    <td style="display:flex;gap:4px">
+      <button class="btn bs" onclick="editCatTrb('${t.ID}')">✏️</button>
+      <button class="btn bs bd" onclick="borrar('CatTrabajos','${t.ID}','catTrb')">🗑️</button>
+    </td>
+  </tr>`).join('');
+
+  // Repuestos catálogo
+  const rb=document.getElementById('tCatRep');
+  if(!S.catRep.length){rb.innerHTML='<tr><td colspan="3" class="es">Sin repuestos cargados</td></tr>';}
+  else rb.innerHTML=S.catRep.map(r=>`<tr>
+    <td><strong>${r.Nombre}</strong>${r.Notas?`<div style="font-size:12px;color:var(--muted)">${r.Notas}</div>`:''}</td>
+    <td style="white-space:nowrap">${r.Precio?'$'+Number(r.Precio).toLocaleString():'-'}</td>
+    <td style="display:flex;gap:4px">
+      <button class="btn bs" onclick="editCatRep('${r.ID}')">✏️</button>
+      <button class="btn bs bd" onclick="borrar('CatRepuestos','${r.ID}','catRep')">🗑️</button>
+    </td>
+  </tr>`).join('');
+}
+
+// Buscador trabajos en modal trabajo
+function filtrarCatTrb(q){
+  const opts=document.getElementById('tCatOpciones');
+  if(!q){opts.style.display='none';return;}
+  const res=S.catTrb.filter(t=>(t.Nombre||'').toLowerCase().includes(q.toLowerCase()));
+  if(!res.length){opts.style.display='none';return;}
+  opts.style.display='block';
+  opts.innerHTML=res.map(t=>`<div onclick="seleccionarTrabajoCat('${t.ID}')" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-weight:600" onmouseover="this.style.background='var(--nar-light)'" onmouseout="this.style.background='#fff'">
+    ${t.Nombre} ${t.Precio?`<span style="color:var(--nar-dark);font-size:12px">— $${Number(t.Precio).toLocaleString()}</span>`:''}
+  </div>`).join('');
+}
+
+function seleccionarTrabajoCat(id){
+  const t=S.catTrb.find(t=>t.ID==id);if(!t)return;
+  const desc=document.getElementById('tDe');
+  // Agrega al final si ya hay texto
+  desc.value=desc.value?(desc.value+'\n'+t.Nombre):t.Nombre;
+  document.getElementById('tCatBuscar').value='';
+  document.getElementById('tCatOpciones').style.display='none';
+  // Si tiene precio de referencia, lo pone en mano de obra si está vacío
+  if(t.Precio&&!document.getElementById('tMO').value){
+    document.getElementById('tMO').value=t.Precio;calcT();
+  }
+}
+
+// Buscador repuestos en filas
+function filtrarCatRep(input){
+  const q=input.value;
+  const dd=input.parentElement.querySelector('.cat-dropdown');
+  if(!q){dd.style.display='none';return;}
+  const res=S.catRep.filter(r=>(r.Nombre||'').toLowerCase().includes(q.toLowerCase()));
+  if(!res.length){dd.style.display='none';return;}
+  dd.style.display='block';
+  dd.innerHTML=res.map(r=>`<div style="padding:9px 13px;cursor:pointer;border-bottom:1px solid var(--border);font-weight:600" onmouseover="this.style.background='var(--nar-light)'" onmouseout="this.style.background='#fff'" onmousedown="seleccionarRepCat(event,'${r.ID}')">
+    ${r.Nombre} ${r.Precio?`<span style="color:var(--nar-dark);font-size:12px">— $${Number(r.Precio).toLocaleString()}</span>`:''}
+  </div>`).join('');
+}
+
+function seleccionarRepCat(e,id){
+  e.preventDefault();
+  const r=S.catRep.find(r=>r.ID==id);if(!r)return;
+  const row=e.target.closest('.rr');
+  const inputs=row.querySelectorAll('input');
+  // nombre
+  inputs[0].value=r.Nombre;
+  // cant (si está vacía pone 1)
+  if(!inputs[1].value)inputs[1].value=1;
+  // precio
+  if(r.Precio)inputs[2].value=r.Precio;
+  const dd=inputs[0].parentElement.querySelector('.cat-dropdown');
+  if(dd)dd.style.display='none';
+  calcT();
+}
+
+// GUARDAR catálogo trabajos
+let editCatTrbId=null;
+async function guardarCatTrb(){
+  if(!S.url)return toast('Conectá el Sheet primero',1);
+  const n=document.getElementById('ctNombre').value.trim();if(!n)return toast('El nombre es obligatorio',1);
+  if(editCatTrbId){
+    const data={Nombre:n,Precio:document.getElementById('ctPrecio').value,Notas:document.getElementById('ctNotas').value.trim()};
+    await api({action:'updateRow',sheet:'CatTrabajos',id:editCatTrbId,data:JSON.stringify(data)});
+    const item=S.catTrb.find(t=>t.ID==editCatTrbId);if(item)Object.assign(item,data);
+    editCatTrbId=null;
+  } else {
+    const d={ID:Date.now().toString(),Nombre:n,Precio:document.getElementById('ctPrecio').value,Notas:document.getElementById('ctNotas').value.trim()};
+    await api({action:'addRow',sheet:'CatTrabajos',data:JSON.stringify(d)});
+    S.catTrb.push(d);
+  }
+  closeM('mCatTrb');rendCat();toast('Trabajo guardado en catálogo!');
+  ['ctNombre','ctPrecio','ctNotas'].forEach(i=>document.getElementById(i).value='');
+}
+
+function editCatTrb(id){
+  const t=S.catTrb.find(t=>t.ID==id);if(!t)return;
+  editCatTrbId=id;
+  document.getElementById('ctNombre').value=t.Nombre||'';
+  document.getElementById('ctPrecio').value=t.Precio||'';
+  document.getElementById('ctNotas').value=t.Notas||'';
+  document.getElementById('mCatTrb').classList.add('open');
+}
+
+// GUARDAR catálogo repuestos
+let editCatRepId=null;
+async function guardarCatRep(){
+  if(!S.url)return toast('Conectá el Sheet primero',1);
+  const n=document.getElementById('crNombre').value.trim();if(!n)return toast('El nombre es obligatorio',1);
+  if(editCatRepId){
+    const data={Nombre:n,Precio:document.getElementById('crPrecio').value,Notas:document.getElementById('crNotas').value.trim()};
+    await api({action:'updateRow',sheet:'CatRepuestos',id:editCatRepId,data:JSON.stringify(data)});
+    const item=S.catRep.find(r=>r.ID==editCatRepId);if(item)Object.assign(item,data);
+    editCatRepId=null;
+  } else {
+    const d={ID:Date.now().toString(),Nombre:n,Precio:document.getElementById('crPrecio').value,Notas:document.getElementById('crNotas').value.trim()};
+    await api({action:'addRow',sheet:'CatRepuestos',data:JSON.stringify(d)});
+    S.catRep.push(d);
+  }
+  closeM('mCatRep');rendCat();toast('Repuesto guardado en catálogo!');
+  ['crNombre','crPrecio','crNotas'].forEach(i=>document.getElementById(i).value='');
+}
+
+function editCatRep(id){
+  const r=S.catRep.find(r=>r.ID==id);if(!r)return;
+  editCatRepId=id;
+  document.getElementById('crNombre').value=r.Nombre||'';
+  document.getElementById('crPrecio').value=r.Precio||'';
+  document.getElementById('crNotas').value=r.Notas||'';
+  document.getElementById('mCatRep').classList.add('open');
+}
+function calcT(){
+  let t=0;
+  document.querySelectorAll('#rCon .rr').forEach(r=>{
+    const ins=r.querySelectorAll('input[type=number], input:not(.cat-rep-input)');
+    const numIns=[...r.querySelectorAll('input')].filter(i=>i.type==='number');
+    if(numIns.length>=2) t+=(parseFloat(numIns[0]?.value)||0)*(parseFloat(numIns[1]?.value)||0);
+  });
+  t+=parseFloat(document.getElementById('tMO').value)||0;
+  document.getElementById('tTo').value='$ '+t.toLocaleString();
+}
+
+async function guardarTrb(){
+  if(!S.url)return toast('Conectá el Sheet primero',1);
+  const mid=document.getElementById('tMID').value;if(!mid)return toast('Seleccioná una moto',1);
+  const desc=document.getElementById('tDe').value.trim();if(!desc)return toast('La descripción es obligatoria',1);
+
+  // Fecha no puede ser futura
+  const fecha=document.getElementById('tFe').value;
+  if(fecha>new Date().toISOString().split('T')[0]){
+    if(!confirm('La fecha es futura. ¿Es correcto?'))return;
+  }
+
+  const moto=S.mot.find(m=>m.ID==mid);
+  let tot=0;const reps=[];
+  document.querySelectorAll('#rCon .rr').forEach(r=>{
+    const textIn=r.querySelector('.cat-rep-input');
+    const numIns=[...r.querySelectorAll('input')].filter(i=>i.type==='number');
+    const n=textIn?.value.trim();
+    const c=parseFloat(numIns[0]?.value)||0;const p=parseFloat(numIns[1]?.value)||0;
+    if(n){tot+=c*p;reps.push({n,c,p,s:c*p});}
+  });
+  const mo=parseFloat(document.getElementById('tMO').value)||0;
+  const totalFinal=mo+tot;
+
+  // Total en 0 avisa
+  if(totalFinal===0&&!confirm('El total es /bin/sh. ¿Guardar igual?'))return;
+
+  // Anti doble clic
+  const btn=document.querySelector('#mTrb .bp');bloquearBtn(btn);
+
+  const tid=Date.now().toString();
+  let fotosURLs=[];
+  if(fotostrabajo.length){
+    toast('Subiendo '+fotostrabajo.length+' foto(s)...');
+    for(let i=0;i<fotostrabajo.length;i++){
+      const f=fotostrabajo[i];
+      const nombre=(moto?moto.Patente:'moto')+'_trabajo_'+tid+'_'+(i+1);
+      const r=await api({action:'uploadFoto',patente:nombre,fotoBase64:f.b64,mimeType:f.mime});
+      if(r&&r.url)fotosURLs.push(r.url);
+    }
+  }
+
+  const d={ID:tid,MotoID:mid,Patente:moto?moto.Patente:'',ClienteNombre:document.getElementById('tCN').value,Fecha:fecha,Descripcion:desc,ManoObra:mo,Repuestos:reps.map(r=>r.n).join(', '),Total:totalFinal,Estado:document.getElementById('tEs').value,Fotos:fotosURLs.join('|'),Notas:document.getElementById('tNo').value.trim()};
+  await api({action:'addRow',sheet:'Trabajos',data:JSON.stringify(d)});
+  for(const r of reps) await api({action:'addRow',sheet:'Repuestos',data:JSON.stringify({ID:Date.now().toString(),TrabajoID:tid,Nombre:r.n,Cantidad:r.c,PrecioUnit:r.p,Subtotal:r.s})});
+
+  liberarBtn(btn,'Guardar trabajo');
+  S.trb.push(d);closeM('mTrb');renderAll();toast('Trabajo registrado!');
+  resetFotosTrb();
+}
+
+async function guardarSvc(){
+  if(!S.url)return toast('Conectá el Sheet primero',1);
+  const mid=document.getElementById('sMID').value;if(!mid)return toast('Seleccioná una moto',1);
+  const moto=S.mot.find(m=>m.ID==mid);
+  const d={ID:Date.now().toString(),MotoID:mid,Patente:moto?moto.Patente:'',ClienteNombre:document.getElementById('sCN').value,FechaService:document.getElementById('sFe').value,KmService:document.getElementById('sKm').value,Tipo:document.getElementById('sTi').value,Avisado:'NO',Notas:document.getElementById('sNo').value.trim()};
+  await api({action:'addRow',sheet:'Services',data:JSON.stringify(d)});
+  S.svc.push(d);closeM('mSvc');renderAll();toast('Recordatorio guardado!');
+}
+
+async function cambEst(id,est){
+  if(!est)return;
+  await api({action:'updateRow',sheet:'Trabajos',id,data:JSON.stringify({Estado:est})});
+  const t=S.trb.find(t=>t.ID==id);if(t)t.Estado=est;renderAll();toast('Estado actualizado!');
+}
+
+function envWA(n,p,f){const m=`Hola ${n}! Te recuerdo que la moto ${p} tiene service el ${f}. Cualquier cosa avisame! 🔧 Taller Rolo`;window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank');}
+function avisSvc(sid,n,p,f){envWA(n,p,f);api({action:'updateRow',sheet:'Services',id:sid,data:JSON.stringify({Avisado:'SI'})});const s=S.svc.find(s=>s.ID==sid);if(s)s.Avisado='SI';renderAll();}
+function abrWA(tel){const n=(tel||'').replace(/\D/g,'');if(n)window.open('https://wa.me/54'+n,'_blank');}
+function verHistMot(mid){const m=S.mot.find(m=>m.ID==mid);if(m){showSec('trabajos',document.querySelectorAll('.nb')[3]);document.getElementById('qTrb').value=m.Patente;filtTrb();}}
+function verMotCli(cid){const c=S.cli.find(c=>c.ID==cid);if(c){showSec('motos',document.querySelectorAll('.nb')[2]);document.getElementById('qMot').value=c.Nombre;filtMot();}}
+
+function chequearPatente(pat){
+  const aviso=document.getElementById('mPatAviso');
+  if(!pat||pat.length<2){aviso.style.display='none';return;}
+  const dup=S.mot.find(m=>m.Patente===pat&&m.ID!=editMotId&&m.ClienteID==clienteNuevoId);
+  if(dup){
+    aviso.style.display='block';aviso.style.background='var(--red-light)';aviso.style.color='var(--red)';
+    aviso.textContent='⚠️ Este cliente ya tiene registrada esa patente';return;
+  }
+  const otra=S.mot.find(m=>m.Patente===pat&&m.ID!=editMotId);
+  if(otra){
+    const cli=S.cli.find(c=>c.ID==otra.ClienteID);
+    aviso.style.display='block';aviso.style.background='var(--nar-light)';aviso.style.color='var(--nar-dark)';
+    aviso.textContent='ℹ️ Esta patente estaba a nombre de '+(cli?cli.Nombre:'otro cliente')+' — si cambió de dueño está bien';
+  } else {
+    aviso.style.display='none';
+  }
+}
+
+// Validar teléfono — solo números
+function validarTel(input){
+  input.value=input.value.replace(/[^0-9]/g,'');
+}
+
+// Anti doble clic — deshabilita botón mientras guarda
+function bloquearBtn(btn){btn.disabled=true;btn.style.opacity='.6';btn.textContent='Guardando...';}
+function liberarBtn(btn,txt){btn.disabled=false;btn.style.opacity='1';btn.textContent=txt;}
+
+// Aviso al cerrar modal con datos sin guardar
+function cerrarConAviso(id){
+  const inputs=[...document.querySelectorAll('#'+id+' input, #'+id+' textarea, #'+id+' select')];
+  const hayDatos=inputs.some(i=>i.value&&!i.readOnly&&i.type!=='date');
+  if(hayDatos&&!confirm('¿Cerrar sin guardar? Se van a perder los datos cargados.'))return;
+  closeM(id);
+}
+
+// ---- CONFIG SECRETO ----
+const PIN_ADMIN = 'Aa100134';
+let logoTaps=0, logoTimer=null;
+
+function logoTap(){
+  logoTaps++;
+  clearTimeout(logoTimer);
+  if(logoTaps>=5){
+    logoTaps=0;
+    abrirConfig();
+  } else {
+    logoTimer=setTimeout(()=>logoTaps=0, 2000);
+  }
+}
+
+function abrirConfig(){
+  var pin=prompt('Ingresa el PIN de administrador:');
+  if(pin===null)return;
+  if(pin!==PIN_ADMIN){alert('PIN incorrecto');return;}
+  var url=prompt('Pega la URL nueva del Apps Script:');
+  if(url===null)return;
+  if(!url.trim()){alert('No se cambio la URL.');return;}
+  S.url=url.trim();
+  localStorage.setItem('rolo_url',S.url);
+  alert('URL guardada! La pagina se va a recargar.');
+  location.reload();
+}
+
+function verificarPin(){
+  const pin=document.getElementById('pinInput').value;
+  if(pin===PIN_ADMIN){
+    document.getElementById('pinPanel').style.display='none';
+    document.getElementById('configPanel').style.display='block';
+    document.getElementById('configUrl').value=S.url||'';
+  } else {
+    toast('PIN incorrecto',1);
+    document.getElementById('pinInput').value='';
+  }
+}
+
+async function guardarUrlConfig(){
+  const url=document.getElementById('configUrl').value.trim();
+  if(!url)return toast('Ingresá la URL',1);
+  S.url=url;
+  localStorage.setItem('rolo_url',url);
+  const st=document.getElementById('configStatus');
+  st.style.display='block';st.textContent='Conectando...';
+  const d=await api({action:'getAll'});
+  if(!d||d.error){
+    st.style.background='var(--red-light)';st.style.color='var(--red)';
+    st.textContent='❌ No se pudo conectar. Verificá la URL.';
+    return;
+  }
+  S.cli=d.Clientes||[];S.mot=d.Motos||[];S.trb=d.Trabajos||[];
+  S.rep=d.Repuestos||[];S.svc=d.Services||[];
+  S.catTrb=d.CatTrabajos||[];S.catRep=d.CatRepuestos||[];
+  st.style.background='var(--green-light)';st.style.color='var(--green)';
+  st.textContent='✅ Conectado correctamente!';
+  document.getElementById('sd').classList.add('on');
+  document.getElementById('st').textContent='Conectado ✓';
+  renderAll();
+  setTimeout(()=>closeM('mConfig'),1500);
+}
+
+// ---- NUEVO CLIENTE + MOTO COMBINADO ----
+let clienteNuevoId = null; // null = nuevo cliente, string = cliente existente
+
+function abrirNuevo(){
+  clienteNuevoId = null;
+  ['nDNI','cN','cT','cE','cD','cO','mPat','mMar','mMod','mAni','mCol','mCil','mKm','mNMot','mNCha','mNot'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  document.getElementById('mTip').value='Nafta';
+  document.getElementById('dniAviso').style.display='none';
+  document.getElementById('mPatAviso').style.display='none';
+  document.getElementById('secCliente').style.display='block';
+  document.getElementById('tituloCliente').textContent='Datos del cliente (nuevo)';
+  ['cN','cT','cE','cD','cO'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.readOnly=false;el&&(el.style.opacity='1');
+  });
+  document.getElementById('mNuevo').style.display='flex';
+  document.getElementById('mNuevo').classList.add('open');
+}
+
+function buscarPorDNI(dni){
+  const aviso=document.getElementById('dniAviso');
+  if(!dni||dni.length<6){aviso.style.display='none';return;}
+  const cli=S.cli.find(c=>String(c.DNI)===String(dni));
+  if(cli){
+    // Cliente encontrado — prellenar sus datos en modo lectura
+    clienteNuevoId=cli.ID;
+    aviso.style.display='block';
+    aviso.style.background='var(--green-light)';aviso.style.color='var(--green)';
+    aviso.textContent='✅ Cliente encontrado: '+cli.Nombre+' — se agregará la moto a este cliente';
+    document.getElementById('cN').value=cli.Nombre||'';
+    document.getElementById('cT').value=cli.Telefono||'';
+    document.getElementById('cE').value=cli.Email||'';
+    document.getElementById('cD').value=cli.Direccion||'';
+    document.getElementById('cO').value=cli.Notas||'';
+    document.getElementById('tituloCliente').textContent='Cliente existente (solo lectura)';
+    ['cN','cT','cE','cD','cO'].forEach(id=>{
+      const el=document.getElementById(id);if(el){el.readOnly=true;el.style.opacity='.6';}
+    });
+  } else {
+    // No existe — nuevo cliente
+    clienteNuevoId=null;
+    aviso.style.display='block';
+    aviso.style.background='var(--nar-light)';aviso.style.color='var(--nar-dark)';
+    aviso.textContent='Cliente no encontrado — completá los datos para darlo de alta';
+    document.getElementById('tituloCliente').textContent='Datos del cliente (nuevo)';
+    ['cN','cT','cE','cD','cO'].forEach(id=>{
+      const el=document.getElementById(id);if(el){el.readOnly=false;el.style.opacity='1';}
+    });
+  }
+}
+
+async function guardarNuevo(){
+  if(!S.url)return toast('Conectá el Sheet primero',1);
+  const dni=document.getElementById('nDNI').value.trim();
+  if(!dni)return toast('El DNI es obligatorio',1);
+  const pat=document.getElementById('mPat').value.trim();
+  if(!pat)return toast('La patente es obligatoria',1);
+
+  let cliId=clienteNuevoId;
+
+  // Si es cliente nuevo, validar y guardar
+  if(!cliId){
+    const nombre=document.getElementById('cN').value.trim();
+    if(!nombre)return toast('El nombre del cliente es obligatorio',1);
+    const tel=document.getElementById('cT').value.trim();
+    if(!tel)return toast('El teléfono es obligatorio',1);
+    // Verificar DNI duplicado
+    if(S.cli.find(c=>String(c.DNI)===String(dni))){
+      return toast('Ya existe un cliente con ese DNI',1);
+    }
+    const newCli={ID:Date.now().toString(),DNI:dni,Nombre:nombre,Telefono:tel,Email:document.getElementById('cE').value.trim(),Direccion:document.getElementById('cD').value.trim(),Notas:document.getElementById('cO').value.trim(),FechaAlta:new Date().toISOString().split('T')[0]};
+    const r=await api({action:'addRow',sheet:'Clientes',data:JSON.stringify(newCli)});
+    if(!r||r.error)return toast('Error al guardar cliente',1);
+    S.cli.push(newCli);
+    cliId=newCli.ID;
+  }
+
+  // Validar patente duplicada para este cliente
+  if(S.mot.find(m=>m.Patente===pat&&m.ClienteID==cliId)){
+    return toast('Este cliente ya tiene esa patente registrada',1);
+  }
+
+  // Guardar moto
+  const newMot={ID:(Date.now()+1).toString(),ClienteID:cliId,Patente:pat,Marca:document.getElementById('mMar').value.trim(),Modelo:document.getElementById('mMod').value.trim(),Anio:document.getElementById('mAni').value,Color:document.getElementById('mCol').value.trim(),Cilindrada:document.getElementById('mCil').value.trim(),Tipo:document.getElementById('mTip').value,NroMotor:document.getElementById('mNMot').value.trim(),NroChasis:document.getElementById('mNCha').value.trim(),Kilometraje:document.getElementById('mKm').value,FotoURL:'',Notas:document.getElementById('mNot').value.trim()};
+  const r2=await api({action:'addRow',sheet:'Motos',data:JSON.stringify(newMot)});
+  if(!r2||r2.error)return toast('Error al guardar moto',1);
+  S.mot.push(newMot);
+
+  closeM('mNuevo');renderAll();
+  toast(clienteNuevoId?'Moto agregada al cliente existente!':'Cliente y moto guardados!');
+}
+
+// ---- EDITAR CLIENTE (solo edición) ----
+let editCliId=null;
+function editCli(id){
+  const c=S.cli.find(c=>c.ID==id);if(!c)return;
+  editCliId=id;
+  document.getElementById('cDNI').value=c.DNI||'';
+  document.getElementById('cNe').value=c.Nombre||'';
+  document.getElementById('cTe').value=c.Telefono||'';
+  document.getElementById('cEe').value=c.Email||'';
+  document.getElementById('cDe').value=c.Direccion||'';
+  document.getElementById('cOe').value=c.Notas||'';
+  document.getElementById('mCli').style.display='flex';
+  document.getElementById('mCli').classList.add('open');
+}
+
+async function guardarCli(){
+  if(!S.url)return toast('Conectá el Sheet primero',1);
+  const n=document.getElementById('cNe').value.trim();if(!n)return toast('Nombre obligatorio',1);
+  const data={Nombre:n,Telefono:document.getElementById('cTe').value.trim(),Email:document.getElementById('cEe').value.trim(),Direccion:document.getElementById('cDe').value.trim(),Notas:document.getElementById('cOe').value.trim()};
+  const r=await api({action:'updateRow',sheet:'Clientes',id:editCliId,data:JSON.stringify(data)});
+  if(!r||r.error)return toast('Error al guardar',1);
+  const c=S.cli.find(c=>c.ID==editCliId);if(c)Object.assign(c,data);
+  editCliId=null;closeM('mCli');renderAll();toast('Cliente actualizado!');
+}
+
+// ---- EDITAR MOTO (solo edición) ----
+let editMotId=null;
+function editMot(id){
+  const m=S.mot.find(m=>m.ID==id);if(!m)return;
+  editMotId=id;
+  popSel();
+  document.getElementById('mCID').value=m.ClienteID||'';
+  document.getElementById('mPate').value=m.Patente||'';
+  document.getElementById('mMare').value=m.Marca||'';
+  document.getElementById('mMode').value=m.Modelo||'';
+  document.getElementById('mAnie').value=m.Anio||'';
+  document.getElementById('mCole').value=m.Color||'';
+  document.getElementById('mCile').value=m.Cilindrada||'';
+  document.getElementById('mTipe').value=m.Tipo||'Nafta';
+  document.getElementById('mNMote').value=m.NroMotor||'';
+  document.getElementById('mNChae').value=m.NroChasis||'';
+  document.getElementById('mKme').value=m.Kilometraje||'';
+  document.getElementById('mNote').value=m.Notas||'';
+  document.getElementById('mMot').style.display='flex';
+  document.getElementById('mMot').classList.add('open');
+}
+
+async function guardarMot(){
+  if(!S.url)return toast('Conectá el Sheet primero',1);
+  const cid=document.getElementById('mCID').value;
+  const pat=document.getElementById('mPate').value.trim();
+  if(!cid||!pat)return toast('Cliente y patente obligatorios',1);
+  const data={ClienteID:cid,Patente:pat,Marca:document.getElementById('mMare').value.trim(),Modelo:document.getElementById('mMode').value.trim(),Anio:document.getElementById('mAnie').value,Color:document.getElementById('mCole').value.trim(),Cilindrada:document.getElementById('mCile').value.trim(),Tipo:document.getElementById('mTipe').value,NroMotor:document.getElementById('mNMote').value.trim(),NroChasis:document.getElementById('mNChae').value.trim(),Kilometraje:document.getElementById('mKme').value,Notas:document.getElementById('mNote').value.trim()};
+  const r=await api({action:'updateRow',sheet:'Motos',id:editMotId,data:JSON.stringify(data)});
+  if(!r||r.error)return toast('Error al guardar',1);
+  const m=S.mot.find(m=>m.ID==editMotId);if(m)Object.assign(m,data);
+  editMotId=null;closeM('mMot');renderAll();toast('Moto actualizada!');
+}
+
+
+
+// ---- BORRAR (genérico con confirmación) ----
+async function borrar(sheet,id,arr){
+  if(!confirm('¿Seguro que querés eliminar este registro?'))return;
+  const r=await api({action:'deleteRow',sheet,id});
+  if(!r||r.error)return toast('Error al eliminar',1);
+  S[arr]=S[arr].filter(x=>x.ID!=id);
+  renderAll();toast('Eliminado!');
+}
+
+// ---- ACTUALIZAR KM ----
+function actualizarKm(mid){
+  const m=S.mot.find(m=>m.ID==mid);if(!m)return;
+  const nuevo=prompt(`Km actuales de ${m.Patente}:\nActual: ${m.Kilometraje||'sin datos'}\n\nIngresá el nuevo km:`);
+  if(!nuevo||isNaN(nuevo))return;
+  api({action:'updateRow',sheet:'Motos',id:mid,data:JSON.stringify({Kilometraje:nuevo})});
+  m.Kilometraje=nuevo;
+  rendMot();toast('Km actualizado!');
+}
+
+// ---- FICHA COMPLETA DE MOTO ----
+function fichaMoto(mid){
+  const m=S.mot.find(m=>m.ID==mid);if(!m)return;
+  const c=S.cli.find(cl=>cl.ID==m.ClienteID);
+  const ts=[...S.trb.filter(t=>t.MotoID==mid)].sort((a,b)=>new Date(b.Fecha)-new Date(a.Fecha));
+  const svcs=S.svc.filter(s=>s.MotoID==mid);
+  let modal=document.getElementById('modalFicha');
+  if(!modal){modal=document.createElement('div');modal.id='modalFicha';modal.style.cssText='position:fixed;inset:0;background:rgba(30,58,82,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto';modal.onclick=e=>{if(e.target===modal)modal.remove();};document.body.appendChild(modal);}
+  const totalGastado=ts.reduce((a,t)=>a+Number(t.Total||0),0);
+  modal.innerHTML=`<div style="background:#fff;border-radius:13px;width:560px;max-width:100%;padding:22px;margin:auto;border:1.5px solid var(--border)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:18px;font-weight:700;color:var(--nar-dark)">📋 Ficha de moto</div>
+      <button onclick="document.getElementById('modalFicha').remove()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)">✕</button>
+    </div>
+    <div style="background:var(--nar-light);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="font-size:22px;font-weight:700;letter-spacing:3px;color:var(--nar-dark);background:#fff;display:inline-block;padding:4px 12px;border-radius:6px;border:1px solid var(--nar-mid);margin-bottom:10px">${m.Patente}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:14px">
+        ${[['Dueño',c?c.Nombre:'?'],['Teléfono',c?c.Telefono:'-'],['Marca/Modelo',[m.Marca,m.Modelo,m.Anio].filter(Boolean).join(' ')],['Color',m.Color||'-'],['Cilindrada',m.Cilindrada||'-'],['Tipo',m.Tipo||'-'],['Km',m.Kilometraje?Number(m.Kilometraje).toLocaleString()+' km':'-'],['N° Motor',m.NroMotor||'-'],['N° Chasis',m.NroChasis||'-']].map(([k,v])=>`<div><div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px">${k}</div><div style="font-weight:700">${v}</div></div>`).join('')}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--nar)">${ts.length}</div><div style="font-size:12px;color:var(--muted)">Trabajos</div></div>
+      <div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--nar)">$${totalGastado.toLocaleString()}</div><div style="font-size:12px;color:var(--muted)">Total gastado</div></div>
+      <div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--green)">${svcs.filter(s=>s.Avisado!=='SI').length}</div><div style="font-size:12px;color:var(--muted)">Services pendientes</div></div>
+    </div>
+    <div style="font-size:13px;font-weight:800;color:var(--nar-dark);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Historial de trabajos</div>
+    ${!ts.length?'<div style="text-align:center;color:var(--muted);padding:20px">Sin trabajos registrados</div>':ts.map(t=>{
+      const ec={'Entregado':'cg','Terminado':'cc','En proceso':'co','Presupuestado':'cy'}[t.Estado]||'cy';
+      return `<div style="background:var(--surface2);border-radius:8px;padding:10px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div><div style="font-size:12px;color:var(--muted)">${t.Fecha||''}</div><div style="font-size:14px;font-weight:700;margin:2px 0">${t.Descripcion||''}</div>${t.Repuestos?`<div style="font-size:12px;color:var(--muted)">🔩 ${t.Repuestos}</div>`:''}</div>
+        <div style="text-align:right;flex-shrink:0"><div style="font-weight:700;color:var(--nar)">$${Number(t.Total||0).toLocaleString()}</div><span class="chip ${ec}" style="margin-top:3px">${t.Estado}</span></div>
+      </div>`;
+    }).join('')}
+    <div style="display:flex;gap:8px;margin-top:14px;border-top:1px solid var(--border);padding-top:12px;flex-wrap:wrap">
+      <button class="btn bp" style="flex:1" onclick="document.getElementById('modalFicha').remove();openM('mTrb');setTimeout(()=>{document.getElementById('tMID').value='${mid}';setCliMoto()},100)">+ Registrar trabajo</button>
+      <button class="btn" style="flex:1;border-color:var(--nar);color:var(--nar-dark);font-weight:700" onclick="compartirHistorial('${mid}')">📄 Compartir historial</button>
+      ${c&&c.Telefono?`<button class="wa" onclick="abrirWA('${c.Telefono}')">📱 WA</button>`:''}
+    </div>
+  </div>`;
+}
+
+// ---- GENERAR PRESUPUESTO ----
+// ---- PDF HELPERS ----
+function crearPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  return doc;
+}
+
+function pdfHeader(doc, titulo){
+  // Fondo naranja header
+  doc.setFillColor(201,107,10);
+  doc.rect(0,0,210,28,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(18);doc.setFont('helvetica','bold');
+  doc.text('TALLER ROLO',14,12);
+  doc.setFontSize(10);doc.setFont('helvetica','normal');
+  doc.text('Gestión de motos y reparaciones',14,20);
+  doc.setFontSize(13);doc.setFont('helvetica','bold');
+  doc.text(titulo,210-14,12,{align:'right'});
+  doc.setTextColor(0,0,0);
+  return 36;
+}
+
+function pdfLinea(doc,y){ doc.setDrawColor(220,185,130);doc.line(14,y,196,y);return y+4; }
+
+async function compartirPDF(doc, nombreArchivo, titulo){
+  const blob=doc.output('blob');
+  const file=new File([blob], nombreArchivo, {type:'application/pdf'});
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file], title:titulo, text:'Taller Rolo'});
+    }catch(e){if(e.name!=='AbortError')doc.save(nombreArchivo);}
+  } else {
+    // Fallback: descargar
+    doc.save(nombreArchivo);
+    toast('PDF descargado — compartilo desde tus archivos');
+  }
+}
+
+// ---- PRESUPUESTO PDF ----
+async function generarPresupuesto(tid){
+  const t=S.trb.find(t=>t.ID==tid);if(!t)return;
+  const reps=S.rep.filter(r=>r.TrabajoID==tid);
+  const cli=S.cli.find(c=>S.mot.find(m=>m.ID==t.MotoID&&m.ClienteID==c.ID));
+  const doc=crearPDF();
+  let y=pdfHeader(doc,'PRESUPUESTO');
+
+  // Datos
+  doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(80,80,80);
+  doc.text('Fecha: '+new Date().toLocaleDateString('es-AR'),14,y);
+  doc.text('N° Trabajo: '+tid.slice(-6),196,y,{align:'right'});
+  y+=8;
+
+  // Cliente y moto
+  doc.setFillColor(254,240,227);doc.roundedRect(14,y,182,20,2,2,'F');
+  doc.setTextColor(0,0,0);doc.setFont('helvetica','bold');doc.setFontSize(11);
+  doc.text('Cliente: '+t.ClienteNombre,18,y+7);
+  doc.text('Moto: '+t.Patente,18,y+14);
+  if(cli&&cli.Telefono){doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Tel: '+cli.Telefono,130,y+7);}
+  y+=26;
+
+  y=pdfLinea(doc,y);
+
+  // Descripción
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(139,65,0);
+  doc.text('DESCRIPCIÓN DEL TRABAJO',14,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(0,0,0);
+  const descLines=doc.splitTextToSize(t.Descripcion||'',178);
+  doc.text(descLines,14,y);y+=descLines.length*5+4;
+
+  y=pdfLinea(doc,y);
+
+  // Repuestos
+  if(reps.length){
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(139,65,0);
+    doc.text('REPUESTOS',14,y);y+=6;
+    doc.setFillColor(250,246,240);doc.rect(14,y-3,182,7*(reps.length)+4,'F');
+    reps.forEach(r=>{
+      doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(0,0,0);
+      doc.text('• '+r.Nombre,18,y);
+      doc.text('x'+r.Cantidad,120,y);
+      doc.text('$'+Number(r.Subtotal||0).toLocaleString(),196,y,{align:'right'});
+      y+=7;
+    });
+    y+=2;
+  }
+
+  y=pdfLinea(doc,y);
+
+  // Mano de obra
+  if(t.ManoObra){
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(0,0,0);
+    doc.text('Mano de obra:',14,y);
+    doc.text('$'+Number(t.ManoObra).toLocaleString(),196,y,{align:'right'});
+    y+=8;
+  }
+
+  // Total
+  doc.setFillColor(201,107,10);doc.roundedRect(14,y,182,14,2,2,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(14);
+  doc.text('TOTAL:',18,y+9);
+  doc.text('$'+Number(t.Total||0).toLocaleString(),196,y+9,{align:'right'});
+  y+=20;
+
+  // Pie
+  doc.setTextColor(150,150,150);doc.setFont('helvetica','italic');doc.setFontSize(9);
+  doc.text('Taller Rolo — Gracias por su confianza!',105,285,{align:'center'});
+
+  toast('Abriendo para compartir...');
+  await compartirPDF(doc,`Presupuesto_${t.Patente}_${tid.slice(-4)}.pdf`,'Presupuesto - Taller Rolo');
+}
+
+// ---- HISTORIAL PDF ----
+async function compartirHistorial(mid){
+  const m=S.mot.find(m=>m.ID==mid);if(!m)return;
+  const c=S.cli.find(cl=>cl.ID==m.ClienteID);
+  const ts=[...S.trb.filter(t=>t.MotoID==mid)].sort((a,b)=>new Date(b.Fecha)-new Date(a.Fecha));
+  const doc=crearPDF();
+  let y=pdfHeader(doc,'HISTORIAL DE MOTO');
+
+  // Patente grande
+  doc.setFillColor(254,240,227);doc.roundedRect(14,y,182,28,2,2,'F');
+  doc.setTextColor(139,65,0);doc.setFont('helvetica','bold');doc.setFontSize(22);
+  doc.text(m.Patente,105,y+12,{align:'center'});
+  doc.setFontSize(11);
+  doc.text([m.Marca,m.Modelo,m.Anio].filter(Boolean).join(' '),105,y+20,{align:'center'});
+  y+=34;
+
+  // Datos del cliente
+  doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(0,0,0);
+  doc.text('Dueño: '+(c?c.Nombre:'?'),14,y);
+  if(c&&c.Telefono)doc.text('Tel: '+c.Telefono,130,y);
+  y+=6;
+  if(m.Kilometraje)doc.text('Km: '+Number(m.Kilometraje).toLocaleString(),14,y);
+  if(m.NroMotor)doc.text('Motor: '+m.NroMotor,80,y);
+  y+=10;
+
+  y=pdfLinea(doc,y);
+
+  // Resumen
+  const total=ts.reduce((a,t)=>a+Number(t.Total||0),0);
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(139,65,0);
+  doc.text('Total de trabajos: '+ts.length,14,y);
+  doc.text('Total facturado: $'+total.toLocaleString(),196,y,{align:'right'});
+  y+=10;
+
+  // Trabajos
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(139,65,0);
+  doc.text('TRABAJOS REALIZADOS',14,y);y+=7;
+
+  ts.forEach((t,i)=>{
+    if(y>265){doc.addPage();y=pdfHeader(doc,'HISTORIAL (cont.)');y+=4;}
+    doc.setFillColor(i%2===0?250:255,i%2===0?246:255,i%2===0?240:255);
+    doc.rect(14,y-4,182,18,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(0,0,0);
+    doc.text((t.Fecha||'').toString(),14,y+2);
+    doc.setTextColor(201,107,10);
+    doc.text('$'+Number(t.Total||0).toLocaleString(),196,y+2,{align:'right'});
+    doc.setTextColor(0,0,0);doc.setFont('helvetica','normal');doc.setFontSize(9);
+    const desc=doc.splitTextToSize(t.Descripcion||'',155);
+    doc.text(desc[0]+(desc.length>1?'...':''),14,y+9);
+    if(t.Repuestos){
+      doc.setTextColor(100,100,100);
+      doc.text('Rep: '+t.Repuestos.substring(0,80),14,y+15);
+    }
+    doc.setTextColor(80,80,80);
+    const estados={'Entregado':'Entregado','Terminado':'Terminado','En proceso':'En proceso','Presupuestado':'Presupuestado'};
+    doc.text(estados[t.Estado]||t.Estado,196,y+9,{align:'right'});
+    y+=22;
+  });
+
+  if(!ts.length){
+    doc.setFont('helvetica','italic');doc.setFontSize(11);doc.setTextColor(150,150,150);
+    doc.text('Sin trabajos registrados',105,y+10,{align:'center'});
+  }
+
+  // Pie
+  doc.setTextColor(150,150,150);doc.setFont('helvetica','italic');doc.setFontSize(9);
+  const pags=doc.getNumberOfPages();
+  for(let i=1;i<=pags;i++){
+    doc.setPage(i);
+    doc.text('Taller Rolo — Historial generado el '+new Date().toLocaleDateString('es-AR'),105,285,{align:'center'});
+  }
+
+  toast('Abriendo para compartir...');
+  await compartirPDF(doc,`Historial_${m.Patente}.pdf`,'Historial de moto - Taller Rolo');
+}
+
+function toast(msg,err=0){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(err?' err':'');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
